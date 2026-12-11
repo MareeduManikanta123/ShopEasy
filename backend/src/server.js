@@ -1,8 +1,26 @@
-import "dotenv/config";
 import app from "./app.js";
+import env from "./config/env.js";
+import pool from "./config/database.js";
 
-const PORT = process.env.PORT || 5000;
+const startServer = async () => {
+    try {
+        await pool.query("SELECT 1");
 
-app.listen(PORT, () => {
-    console.log(`🚀 ShopEasy backend running on port ${PORT}`);
-});
+        console.log("✅ PostgreSQL connected successfully");
+
+        app.listen(env.port, () => {
+            console.log(
+                `🚀 ShopEasy backend running on port ${env.port}`
+            );
+        });
+    } catch (error) {
+        console.error(
+            "❌ PostgreSQL connection failed:",
+            error.message
+        );
+        
+        process.exit(1);
+    }
+};
+
+startServer();
